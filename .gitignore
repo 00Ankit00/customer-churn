@@ -1,0 +1,23 @@
+# Python caching
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# IDE / Editor configurations
+.vscode/
+.idea/
+.DS_Store
+
+# Temporary outputs (processed CSV datasets)
+outputs/X_train_val_processed.csv
+outputs/X_test_processed.csv
+outputs/X_train_processed.csv
+outputs/X_val_processed.csv
+outputs/model_comparison_validation.csv

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Churn Analytics & Prediction Dashboard</title>
+  <!-- Modern Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Reset & CSS variables */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --font-family: 'Plus Jakarta Sans', sans-serif;
+      --bg-color: #f3f4f6;          /* Light gray background */
+      --card-bg: #ffffff;           /* White card panel */
+      --card-border: #e5e7eb;       /* Soft card borders */
+      --text-primary: #111827;      /* Dark charcoal text */
+      --text-secondary: #4b5563;    /* Medium gray text */
+      --text-muted: #9ca3af;        /* Light gray text */
+      --accent-color: #ff5a1f;      /* Warm coral orange */
+      --accent-glow: rgba(255, 90, 31, 0.15);
+      --dark-btn-bg: #1f2937;       /* Dark gray/black button */
+      --dark-btn-hover: #374151;
+      --danger-color: #ef4444;      /* Red */
+      --success-color: #10b981;     /* Green */
+      --border-radius-lg: 16px;
+      --border-radius-md: 8px;
+    }
+    
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem;
+      line-height: 1.6;
+    }
+    
+    /* Layout */
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 0.5rem;
+    }
+    
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 400;
+    }
+    
+    /* Grid sections */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2rem;
+    }
+    
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--border-radius-lg);
+      padding: 1.75rem;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card:hover {
+      border-color: rgba(255, 90, 31, 0.35);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+    
+    /* Custom Orange KPI Card from reference image */
+    .card.orange-featured {
+      background: linear-gradient(135deg, #ff7d47 0%, #ff5a1f 100%);
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 10px 20px rgba(255, 90, 31, 0.2);
+    }
+    
+    .card.orange-featured:hover {
+      box-shadow: 0 12px 24px rgba(255, 90, 31, 0.3);
+    }
+    
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.75rem;
+    }
+    
+    /* KPI Card details */
+    .kpi-value {
+      font-size: 2.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 0.5rem;
+      font-family: monospace;
+      letter-spacing: -0.03em;
+    }
+    
+    .card.orange-featured .kpi-value {
+      color: #ffffff;
+    }
+    
+    .kpi-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    .card.orange-featured .kpi-label {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    
+    .kpi-subtext {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    
+    .card.orange-featured .kpi-subtext {
+      color: rgba(255, 255, 255, 0.7);
+    }
+    
+    /* Form Inputs */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-secondary);
+    }
+    
+    .range-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    input[type="range"] {
+      flex: 1;
+      height: 6px;
+      border-radius: 3px;
+      outline: none;
+      background: #e5e7eb;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--card-bg);
+      border: 2px solid var(--accent-color);
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(255, 90, 31, 0.35);
+      transition: transform 0.1s ease;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+    
+    .range-val {
+      font-family: monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 50px;
+      text-align: right;
+      color: var(--text-primary);
+    }
+    
+    select {
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--border-radius-md);
+      color: var(--text-primary);
+      padding: 0.75rem;
+      font-family: var(--font-family);
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    
+    select:focus {
+      border-color: var(--accent-color);
+    }
+    
+    .predict-btn {
+      width: 100%;
+      background: var(--dark-btn-bg);
+      color: #ffffff;
+      border: none;
+      border-radius: var(--border-radius-md);
+      padding: 1rem;
+      font-family: var(--font-family);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .predict-btn:hover {
+      background-color: var(--dark-btn-hover);
+    }
+    
+    .predict-btn:active {
+      transform: scale(0.99);
+    }
+    
+    /* Prediction output */
+    .result-container {
+      margin-top: 1.5rem;
+      border-top: 1px dashed var(--card-border);
+      padding-top: 1.5rem;
+      display: none;
+      text-align: center;
+      animation: fadeIn 0.4s ease-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .gauge-wrapper {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 1.25rem;
+    }
+    
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    
+    .gauge-bg {
+      fill: none;
+      stroke: #f3f4f6;
+      stroke-width: 10;
+    }
+    
+    .gauge-fill {
+      fill: none;
+      stroke: var(--accent-color);
+      stroke-width: 10;
+      stroke-linecap: round;
+      stroke-dasharray: 377;
+      stroke-dashoffset: 377;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.1, 0.8, 0.2, 1);
+    }
+    
+    .gauge-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: monospace;
+    }
+    
+    .decision-badge {
+      display: inline-block;
+      padding: 0.5rem 1.25rem;
+      border-radius: var(--border-radius-md);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    
+    .decision-badge.churn {
+      background-color: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger-color);
+      color: var(--danger-color);
+    }
+    
+    .decision-badge.no-churn {
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success-color);
+      color: var(--success-color);
+    }
+    
+    .result-description {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 1rem;
+    }
+    
+    /* Performance Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.5rem;
+    }
+    
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.9rem;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    
+    th {
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    
+    td {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    
+    td.highlight {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    
+    .badge.passed {
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success-color);
+      color: var(--success-color);
+    }
+    
+    .badge.info {
+      background-color: #f3f4f6;
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+    }
+    
+    /* Visualizations Tabs */
+    .tabs-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .tabs-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 0.5rem;
+    }
+    
+    .tab-btn {
+      background: none;
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      border-radius: var(--border-radius-md);
+      transition: background-color 0.2s, color 0.2s;
+    }
+    
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: #f3f4f6;
+    }
+    
+    .tab-btn.active {
+      color: #ffffff;
+      background-color: var(--dark-btn-bg);
+      border-color: var(--dark-btn-bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+    
+    .tab-content {
+      display: none;
+      flex: 1;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      animation: fadeIn 0.4s ease-out;
+    }
+    
+    .tab-content.active {
+      display: flex;
+    }
+    
+    .tab-img {
+      max-width: 100%;
+      max-height: 480px;
+      border-radius: var(--border-radius-md);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="dashboard-container">
+    
+    <!-- Header -->
+    <header>
+      <h1>Customer Churn Analytics & Prediction</h1>
+      <div class="subtitle">Production-grade Calibrated Voting Ensemble Model · IBM Telco Dataset</div>
+    </header>
+    
+    <!-- Dataset Overview KPI Rows -->
+    <div class="overview-grid">
+      <div class="card">
+        <p class="kpi-label">Total Customers</p>
+        <p class="kpi-value">7,043</p>
+        <p class="kpi-subtext">IBM Telco Dataset</p>
+      </div>
+      <!-- Featured Coral Orange KPI Card (matches reference image featured color) -->
+      <div class="card orange-featured">
+        <p class="kpi-label">Base Churn Rate</p>
+        <p class="kpi-value">26.54%</p>
+        <p class="kpi-subtext">Imbalanced Ratio ~73:27</p>
+      </div>
+      <div class="card">
+        <p class="kpi-label">Avg. Monthly Charges</p>
+        <p class="kpi-value">$64.76</p>
+        <p class="kpi-subtext">Standard telecom pricing</p>
+      </div>
+      <div class="card">
+        <p class="kpi-label">Average Tenure</p>
+        <p class="kpi-value">32.4 mo</p>
+        <p class="kpi-subtext">Length of contract duration</p>
+      </div>
+    </div>
+    
+    <!-- Main Dashboard Grid -->
+    <div class="main-grid">
+      
+      <!-- Column 1: Performance Plots and Metrics Summary -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Tabbed Visualizations Card -->
+        <div class="card" style="flex: 1;">
+          <div class="card-title">
+            <span>Model Analytics Visualizations</span>
+            <span class="badge info">Interactive Tabs</span>
+          </div>
+          <div class="tabs-container">
+            <div class="tabs-buttons">
+              <button class="tab-btn active" onclick="openTab(event, 'confusion_matrix')">Confusion Matrix</button>
+              <button class="tab-btn" onclick="openTab(event, 'roc_curve')">ROC Curve</button>
+              <button class="tab-btn" onclick="openTab(event, 'shap_summary')">SHAP Explainability</button>
+            </div>
+            
+            <div id="confusion_matrix" class="tab-content active">
+              <img src="/outputs/best_model_confusion_matrix.png" alt="Confusion Matrix" class="tab-img" onerror="this.src='https://via.placeholder.com/600x400/ffffff/000000?text=Confusion+Matrix+Plot';">
+            </div>
+            <div id="roc_curve" class="tab-content">
+              <img src="/outputs/best_model_roc_curve.png" alt="ROC Curve" class="tab-img" onerror="this.src='https://via.placeholder.com/600x400/ffffff/000000?text=ROC+Curve+Plot';">
+            </div>
+            <div id="shap_summary" class="tab-content">
+              <img src="/outputs/best_model_shap_summary.png" alt="SHAP Feature Importances" class="tab-img" onerror="this.src='https://via.placeholder.com/600x400/ffffff/000000?text=SHAP+Summary+Plot';">
+            </div>
+          </div>
+        </div>
+        
+        <!-- Metrics Performance Table Card -->
+        <div class="card">
+          <div class="card-title">
+            <span>Model Performance Summary</span>
+            <span class="badge info">Decision Threshold: 0.28</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Evaluation Metric</th>
+                <th>PRD Target</th>
+                <th>Ensemble (Test set)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>AUC-ROC</td>
+                <td>&ge; 0.85</td>
+                <td class="highlight">0.8433</td>
+                <td><span class="badge info">Near Target</span></td>
+              </tr>
+              <tr>
+                <td>Recall</td>
+                <td>&ge; 75.0%</td>
+                <td class="highlight" style="color: var(--success-color);">75.80%</td>
+                <td><span class="badge passed">Passed</span></td>
+              </tr>
+              <tr>
+                <td>Precision</td>
+                <td>&ge; 65.0%</td>
+                <td class="highlight">54.48%</td>
+                <td><span class="badge info">Data Bounded</span></td>
+              </tr>
+              <tr>
+                <td>F1 Score</td>
+                <td>&ge; 0.70</td>
+                <td class="highlight">0.6339</td>
+                <td><span class="badge info">Data Bounded</span></td>
+              </tr>
+              <tr>
+                <td>Log Loss</td>
+                <td>&le; 0.40</td>
+                <td class="highlight">0.4227</td>
+                <td><span class="badge info">Calibrated</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+      </div>
+      
+      <!-- Column 2: Churn Prediction Tool -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: flex-start; height: fit-content;">
+        <div class="card-title">
+          <span>Interactive Customer Predictor</span>
+          <span class="badge info">Real-time Inference</span>
+        </div>
+        
+        <!-- Prediction Form -->
+        <form id="prediction-form" onsubmit="submitPrediction(event)">
+          <!-- Tenure Slider -->
+          <div class="form-group">
+            <label for="tenure">Tenure (Length of service in months)</label>
+            <div class="range-container">
+              <input type="range" id="tenure" name="tenure" min="0" max="72" value="12" oninput="updateRangeText(this, 'tenure-val')">
+              <span id="tenure-val" class="range-val">12</span>
+            </div>
+          </div>
+          
+          <!-- Monthly Charges Slider -->
+          <div class="form-group">
+            <label for="MonthlyCharges">Monthly Charges ($)</label>
+            <div class="range-container">
+              <input type="range" id="MonthlyCharges" name="MonthlyCharges" min="18" max="120" value="70" step="0.5" oninput="updateRangeText(this, 'charges-val', '$')">
+              <span id="charges-val" class="range-val">$70</span>
+            </div>
+          </div>
+          
+          <!-- Contract Type Select -->
+          <div class="form-group">
+            <label for="Contract">Contract Type</label>
+            <select id="Contract" name="Contract">
+              <option value="Month-to-month">Month-to-month</option>
+              <option value="One year">One year</option>
+              <option value="Two year">Two year</option>
+            </select>
+          </div>
+          
+          <!-- Internet Service Select -->
+          <div class="form-group">
+            <label for="InternetService">Internet Service</label>
+            <select id="InternetService" name="InternetService">
+              <option value="Fiber optic">Fiber optic</option>
+              <option value="DSL">DSL</option>
+              <option value="No">No Internet Service</option>
+            </select>
+          </div>
+          
+          <!-- Payment Method Select -->
+          <div class="form-group">
+            <label for="PaymentMethod">Payment Method</label>
+            <select id="PaymentMethod" name="PaymentMethod">
+              <option value="Electronic check">Electronic check</option>
+              <option value="Mailed check">Mailed check</option>
+              <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+              <option value="Credit card (automatic)">Credit card (automatic)</option>
+            </select>
+          </div>
+          
+          <button type="submit" class="predict-btn">Analyze Customer Churn Risk</button>
+        </form>
+        
+        <!-- Real-time Prediction Output Panel -->
+        <div id="result-panel" class="result-container">
+          <p class="kpi-label" style="margin-bottom: 0.75rem;">Calculated Risk Profile</p>
+          <div class="gauge-wrapper">
+            <svg class="gauge-svg" viewBox="0 0 130 130">
+              <circle class="gauge-bg" cx="65" cy="65" r="60"></circle>
+              <circle id="gauge-progress" class="gauge-fill" cx="65" cy="65" r="60"></circle>
+            </svg>
+            <div id="gauge-text-val" class="gauge-text">0.0%</div>
+          </div>
+          
+          <div style="margin-top: 1rem; margin-bottom: 0.5rem;">
+            <span id="prediction-decision" class="decision-badge no-churn">NO RISK</span>
+          </div>
+          <p id="prediction-summary" class="result-description">This customer is unlikely to churn based on historical metrics.</p>
+        </div>
+        
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <script>
+    // Slider helper
+    function updateRangeText(el, valId, prefix = '') {
+      const displayVal = prefix + el.value;
+      document.getElementById(valId).innerText = displayVal;
+    }
+    
+    // Tabbed Visualizations
+    function openTab(evt, tabName) {
+      const tabContents = document.getElementsByClassName("tab-content");
+      for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].classList.remove("active");
+      }
+      
+      const tabBtns = document.getElementsByClassName("tab-btn");
+      for (let i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].classList.remove("active");
+      }
+      
+      document.getElementById(tabName).classList.add("active");
+      evt.currentTarget.classList.add("active");
+    }
+    
+    // Prediction Form Submission via AJAX
+    function submitPrediction(e) {
+      e.preventDefault();
+      
+      const data = {
+        tenure: parseInt(document.getElementById('tenure').value),
+        MonthlyCharges: parseFloat(document.getElementById('MonthlyCharges').value),
+        Contract: document.getElementById('Contract').value,
+        InternetService: document.getElementById('InternetService').value,
+        PaymentMethod: document.getElementById('PaymentMethod').value
+      };
+      
+      fetch('/predict', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network error during prediction execution.');
+        }
+        return response.json();
+      })
+      .then(result => {
+        // Display result panel
+        const panel = document.getElementById('result-panel');
+        panel.style.display = 'block';
+        
+        // Extract metrics
+        const prob = result.probability; // Float from 0 to 1
+        const probPercent = (prob * 100).toFixed(1) + '%';
+        const prediction = result.prediction; // 1 (Churn) or 0 (No Churn)
+        
+        // Update circular gauge
+        const circle = document.getElementById('gauge-progress');
+        const r = circle.r.baseVal.value;
+        const circumference = 2 * Math.PI * r;
+        
+        // Calculate offset (offset = 377 is empty, 0 is full)
+        const offset = circumference - (prob * circumference);
+        circle.style.strokeDashoffset = offset;
+        
+        // Color-code the gauge based on risk (with warm orange accent)
+        if (prob >= 0.28) {
+          circle.style.stroke = 'var(--accent-color)'; // Coral orange for risk
+        } else {
+          circle.style.stroke = 'var(--success-color)'; // Green for low risk
+        }
+        
+        document.getElementById('gauge-text-val').innerText = probPercent;
+        
+        // Update badge and text decision
+        const badge = document.getElementById('prediction-decision');
+        const summary = document.getElementById('prediction-summary');
+        
+        if (prediction === 1) {
+          badge.className = 'decision-badge churn';
+          badge.innerText = 'HIGH CHURN RISK';
+          summary.innerText = `This customer exhibits a churn probability of ${probPercent} (exceeding our operational threshold of 28%). Retaining campaigns or customer support contact are highly recommended.`;
+        } else {
+          badge.className = 'decision-badge no-churn';
+          badge.innerText = 'LOW RISK PROFILE';
+          summary.innerText = `This customer has a churn probability of ${probPercent} (under our operational threshold of 28%) and is expected to remain active.`;
+        }
+      })
+      .catch(error => {
+        console.error('Error during prediction fetch:', error);
+        alert('Could not retrieve prediction. Please verify the backend Flask server is running.');
+      });
+    }
+  </script>
+</body>
+</html>

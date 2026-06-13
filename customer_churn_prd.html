@@ -1,0 +1,272 @@
+
+<style>
+  .prd-root { padding: 1.5rem 0; font-family: var(--font-sans); color: var(--color-text-primary); }
+  .prd-header { margin-bottom: 2rem; }
+  .prd-header h1 { font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+  .prd-header p { font-size: 14px; color: var(--color-text-secondary); margin: 0; }
+  .section { margin-bottom: 2rem; }
+  .section-title { font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-text-secondary); margin: 0 0 12px; padding-bottom: 6px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; }
+  .card-icon { font-size: 20px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .card-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+  .card-value { font-size: 14px; font-weight: 500; margin: 0; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .tag.purple { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+  .tag.teal { background: #E1F5EE; color: #085041; border-color: #5DCAA5; }
+  .tag.coral { background: #FAECE7; color: #712B13; border-color: #F0997B; }
+  .tag.amber { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+  .tag.blue { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+  .tag.green { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+  .feature-group { margin-bottom: 14px; }
+  .feature-group-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin: 0 0 6px; }
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px; }
+  .metric-name { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+  .metric-val { font-size: 22px; font-weight: 500; margin: 0; }
+  .metric-sub { font-size: 11px; color: var(--color-text-secondary); margin: 2px 0 0; }
+  .model-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .model-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 16px; }
+  .model-card.recommended { border: 2px solid var(--color-border-info); }
+  .badge { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: var(--border-radius-md); background: var(--color-background-info); color: var(--color-text-info); margin-bottom: 6px; }
+  .model-name { font-size: 15px; font-weight: 500; margin: 0 0 4px; }
+  .model-desc { font-size: 12px; color: var(--color-text-secondary); margin: 0; }
+  .pipeline-steps { display: flex; flex-direction: column; gap: 8px; }
+  .step { display: flex; align-items: flex-start; gap: 12px; }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 500; margin: 0 0 2px; }
+  .step-desc { font-size: 12px; color: var(--color-text-secondary); margin: 0; }
+  .result-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .result-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 12px 14px; }
+  .result-label { font-size: 12px; color: var(--color-text-secondary); margin: 0 0 4px; }
+  .result-val { font-size: 20px; font-weight: 500; margin: 0; }
+  .result-delta { font-size: 11px; margin: 2px 0 0; }
+  .pos { color: #27500A; }
+  .neg { color: #A32D2D; }
+  .ask-btn { display: block; width: 100%; margin-top: 1.5rem; padding: 10px; font-size: 14px; border-radius: var(--border-radius-md); cursor: pointer; text-align: center; }
+</style>
+
+<div class="prd-root">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Customer Churn Prediction ML Project — Product Requirements Document</h2>
+
+  <div class="prd-header">
+    <h1>Customer churn prediction — PRD</h1>
+    <p>ML project specification · Binary classification · Production-grade pipeline</p>
+  </div>
+
+  <!-- Objective -->
+  <div class="section">
+    <p class="section-title">Objective</p>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon"><i class="ti ti-target" aria-hidden="true"></i></div>
+        <p class="card-label">Problem type</p>
+        <p class="card-value">Binary classification</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="ti ti-users" aria-hidden="true"></i></div>
+        <p class="card-label">Target variable</p>
+        <p class="card-value">Churn = 1 / No churn = 0</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="ti ti-calendar" aria-hidden="true"></i></div>
+        <p class="card-label">Prediction horizon</p>
+        <p class="card-value">30 days ahead</p>
+      </div>
+      <div class="card">
+        <div class="card-icon"><i class="ti ti-chart-bar" aria-hidden="true"></i></div>
+        <p class="card-label">Business goal</p>
+        <p class="card-value">Reduce churn by 15–25%</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Datasets -->
+  <div class="section">
+    <p class="section-title">Datasets</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="card" style="display:flex;align-items:flex-start;gap:12px;">
+        <i class="ti ti-database" style="font-size:18px;color:var(--color-text-secondary);margin-top:2px;" aria-hidden="true"></i>
+        <div>
+          <p style="font-size:14px;font-weight:500;margin:0 0 2px;">Telco Customer Churn (IBM / Kaggle)</p>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin:0;">7,043 customers · 21 columns · Telecom domain · Publicly available</p>
+        </div>
+        <span class="tag teal" style="margin-left:auto;flex-shrink:0;">Recommended</span>
+      </div>
+      <div class="card" style="display:flex;align-items:flex-start;gap:12px;">
+        <i class="ti ti-database" style="font-size:18px;color:var(--color-text-secondary);margin-top:2px;" aria-hidden="true"></i>
+        <div>
+          <p style="font-size:14px;font-weight:500;margin:0 0 2px;">Bank Customer Churn (Kaggle)</p>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin:0;">10,000 customers · 14 columns · Banking domain · Good class imbalance example</p>
+        </div>
+        <span class="tag purple" style="margin-left:auto;flex-shrink:0;">Alternative</span>
+      </div>
+      <div class="card" style="display:flex;align-items:flex-start;gap:12px;">
+        <i class="ti ti-database" style="font-size:18px;color:var(--color-text-secondary);margin-top:2px;" aria-hidden="true"></i>
+        <div>
+          <p style="font-size:14px;font-weight:500;margin:0 0 2px;">E-commerce Customer Dataset (UCI)</p>
+          <p style="font-size:12px;color:var(--color-text-secondary);margin:0;">~5,630 records · Transactional features · Suitable for retail churn</p>
+        </div>
+        <span class="tag amber" style="margin-left:auto;flex-shrink:0;">Alternative</span>
+      </div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="tag">Train 70%</span>
+      <span class="tag">Validation 15%</span>
+      <span class="tag">Test 15%</span>
+      <span class="tag coral">Class imbalance ~20:80</span>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section">
+    <p class="section-title">Feature groups</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+      <div class="card">
+        <p class="card-label" style="font-size:11px;margin-bottom:6px;">Demographic</p>
+        <div class="tag-row">
+          <span class="tag purple">Gender</span>
+          <span class="tag purple">Age</span>
+          <span class="tag purple">Senior citizen</span>
+          <span class="tag purple">Dependents</span>
+          <span class="tag purple">Partner</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label" style="font-size:11px;margin-bottom:6px;">Account / contract</p>
+        <div class="tag-row">
+          <span class="tag teal">Tenure (months)</span>
+          <span class="tag teal">Contract type</span>
+          <span class="tag teal">Paperless billing</span>
+          <span class="tag teal">Payment method</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label" style="font-size:11px;margin-bottom:6px;">Usage / services</p>
+        <div class="tag-row">
+          <span class="tag blue">Monthly charges</span>
+          <span class="tag blue">Total charges</span>
+          <span class="tag blue">Internet service</span>
+          <span class="tag blue">Tech support</span>
+          <span class="tag blue">Online security</span>
+        </div>
+      </div>
+      <div class="card">
+        <p class="card-label" style="font-size:11px;margin-bottom:6px;">Engineered</p>
+        <div class="tag-row">
+          <span class="tag amber">Avg monthly spend</span>
+          <span class="tag amber">Charge trend</span>
+          <span class="tag amber">Service count</span>
+          <span class="tag amber">Tenure bucket</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Models -->
+  <div class="section">
+    <p class="section-title">Models evaluated</p>
+    <div class="model-row">
+      <div class="model-card">
+        <p class="model-name">Logistic Regression</p>
+        <p class="model-desc">Baseline — fast, interpretable, good calibration</p>
+      </div>
+      <div class="model-card">
+        <p class="model-name">Random Forest</p>
+        <p class="model-desc">Handles non-linearity, built-in feature importance</p>
+      </div>
+      <div class="model-card recommended">
+        <span class="badge">Recommended</span>
+        <p class="model-name">XGBoost / LightGBM</p>
+        <p class="model-desc">Best AUC-ROC in practice, handles imbalance well</p>
+      </div>
+      <div class="model-card">
+        <p class="model-name">Neural Network (MLP)</p>
+        <p class="model-desc">For large datasets; requires more tuning</p>
+      </div>
+    </div>
+    <div style="margin-top:10px;" class="tag-row">
+      <span class="tag">SMOTE for imbalance</span>
+      <span class="tag">GridSearchCV / Optuna</span>
+      <span class="tag">5-fold cross-validation</span>
+      <span class="tag">SHAP explainability</span>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="section">
+    <p class="section-title">Evaluation metrics</p>
+    <div class="metric-grid">
+      <div class="metric-card">
+        <p class="metric-name">Primary</p>
+        <p class="metric-val" style="font-size:18px;">AUC-ROC</p>
+        <p class="metric-sub">Target ≥ 0.85</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-name">Recall (churn class)</p>
+        <p class="metric-val" style="font-size:18px;">≥ 75%</p>
+        <p class="metric-sub">Minimize missed churners</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-name">Precision</p>
+        <p class="metric-val" style="font-size:18px;">≥ 65%</p>
+        <p class="metric-sub">Reduce false positives</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-name">F1 Score</p>
+        <p class="metric-val" style="font-size:18px;">≥ 0.70</p>
+        <p class="metric-sub">Harmonic mean balance</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-name">Log Loss</p>
+        <p class="metric-val" style="font-size:18px;">≤ 0.40</p>
+        <p class="metric-sub">Probability calibration</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ML Pipeline -->
+  <div class="section">
+    <p class="section-title">ML pipeline</p>
+    <div class="pipeline-steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><p class="step-title">Data ingestion & EDA</p><p class="step-desc">Load dataset, check nulls, plot distributions, correlation matrix, churn rate analysis</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><p class="step-title">Preprocessing</p><p class="step-desc">Imputation, encoding (OHE/label), scaling (StandardScaler/MinMax), outlier treatment</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><p class="step-title">Feature engineering</p><p class="step-desc">Create ratio features, tenure buckets, service count aggregations</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><p class="step-title">Class imbalance handling</p><p class="step-desc">Apply SMOTE on training set only; evaluate with class_weight='balanced' as alternative</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><p class="step-title">Model training & tuning</p><p class="step-desc">Train baseline → tune hyperparameters via Optuna/GridSearch → 5-fold CV</p></div></div>
+      <div class="step"><div class="step-num">6</div><div class="step-body"><p class="step-title">Evaluation & explainability</p><p class="step-desc">Confusion matrix, ROC curve, SHAP values, feature importance plots</p></div></div>
+      <div class="step"><div class="step-num">7</div><div class="step-body"><p class="step-title">Deployment (optional)</p><p class="step-desc">Serialize model (joblib/pickle), wrap in Flask/FastAPI, monitor with Evidently AI</p></div></div>
+    </div>
+  </div>
+
+  <!-- Expected Results -->
+  <div class="section">
+    <p class="section-title">Expected results (XGBoost benchmark)</p>
+    <div class="result-row">
+      <div class="result-card">
+        <p class="result-label">AUC-ROC</p>
+        <p class="result-val">0.86 – 0.90</p>
+        <p class="result-delta pos">↑ vs Logistic baseline ~0.78</p>
+      </div>
+      <div class="result-card">
+        <p class="result-label">F1 Score (churn class)</p>
+        <p class="result-val">0.72 – 0.78</p>
+        <p class="result-delta pos">↑ with SMOTE applied</p>
+      </div>
+      <div class="result-card">
+        <p class="result-label">Recall</p>
+        <p class="result-val">~78%</p>
+        <p class="result-delta pos">Catches most churners</p>
+      </div>
+      <div class="result-card">
+        <p class="result-label">Top churn predictors</p>
+        <p class="result-val" style="font-size:13px;line-height:1.6;">Tenure · Monthly charges · Contract type · Tech support · Internet service</p>
+        <p class="result-delta" style="color:var(--color-text-secondary);">Via SHAP summary plot</p>
+      </div>
+    </div>
+  </div>
+
+  <button class="ask-btn" onclick="sendPrompt('Can you help me start coding this customer churn project step by step?')">Start building this project ↗</button>
+</div>
